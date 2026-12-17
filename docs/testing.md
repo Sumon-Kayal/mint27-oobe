@@ -26,7 +26,10 @@ ShellCheck scans all shell scripts at style severity, including errors, warnings
 | Workflow | Host | Triggers |
 | --- | --- | --- |
 | [Regression checks](../.github/workflows/regression.yml) | ubuntu-24.04 | Push, pull request, manual |
+| [CodeQL](../.github/workflows/codeql.yml) | ubuntu-latest | Push, pull request, manual |
 | [Mint 27 beta VM integration](../.github/workflows/mint27-integration.yml) | ubuntu-latest | Manual, selected main-branch installer/harness changes |
+
+CodeQL uses the Actions language extractor and security-extended queries to scan GitHub Actions workflow security on every push and pull request (all branches) and manual dispatch. It does not analyze standalone Bash source; ShellCheck and regression tests remain the Bash checks. Code scanning requires an eligible repository and GitHub Code Security where applicable; private repository availability is not assumed. A manually dispatched workflow uses the selected ref.
 
 To run the integration workflow manually, open **Actions → Mint 27 beta VM integration → Run workflow**, choose a branch and select Cinnamon, MATE or Xfce. Cinnamon is the default for automatic runs.
 

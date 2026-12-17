@@ -14,4 +14,6 @@ Include the affected commit, Mint version and edition, reproduction steps, impac
 
 The installer runs privileged package and firewall commands. Review downloaded code, use a pinned reviewed revision, and test in a disposable VM. See [safety and recovery](docs/safety.md) for transaction safeguards, backup boundaries and known limitations.
 
+GitHub Actions workflows are configured for CodeQL security scanning; standalone Bash is checked separately with ShellCheck and regression tests. CodeQL execution and alert reporting depend on repository eligibility and settings.
+
 No response-time guarantee or security audit certification is claimed.

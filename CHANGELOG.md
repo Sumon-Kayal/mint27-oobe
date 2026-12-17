@@ -12,6 +12,7 @@ All notable changes to this project are documented here. The format follows the 
 - Common network-service conflict detection and concurrent-operation locking.
 - APT simulation and a restricted native FFmpeg codec variant replacement guard.
 - Regression tests, full ShellCheck linting and GitHub Actions workflows.
+- CodeQL security scanning for GitHub Actions workflows on push, pull request and manual dispatch; Bash remains covered by ShellCheck and regression tests.
 - Experimental signed Mint 27 beta QEMU integration on ubuntu-latest with selectable desktops, hardware acceleration detection and log artifacts.
 - Local Rclone transfer and SMART utility checks in the guest.
 - Authenticated private-repository installation instructions, contribution guidelines and security reporting guidance.

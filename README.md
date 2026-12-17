@@ -2,6 +2,7 @@
 
 [![Regression checks](https://github.com/Sumon-Kayal/mint27-oobe/actions/workflows/regression.yml/badge.svg?branch=main)](https://github.com/Sumon-Kayal/mint27-oobe/actions/workflows/regression.yml)
 [![Mint 27 beta VM integration](https://github.com/Sumon-Kayal/mint27-oobe/actions/workflows/mint27-integration.yml/badge.svg?branch=main)](https://github.com/Sumon-Kayal/mint27-oobe/actions/workflows/mint27-integration.yml)
+[![CodeQL](https://github.com/Sumon-Kayal/mint27-oobe/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/Sumon-Kayal/mint27-oobe/actions/workflows/codeql.yml)
 [![License: GPL-3.0-only](https://img.shields.io/badge/license-GPL--3.0--only-blue.svg)](LICENSE)
 
 An unofficial, community-maintained post-installation setup utility for Linux Mint 27 (Adrien). It enables a desktop firewall policy and installs useful administration, multimedia, storage and cloud-transfer tools from the configured APT repositories.
