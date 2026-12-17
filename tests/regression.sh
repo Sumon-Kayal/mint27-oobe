@@ -114,6 +114,21 @@ grep -q 'Automatic rollback failed' "$scratch/recovery-error"
     printf '%s\n' "$scratch/target" "$scratch/recovery" > "$scratch/manual-expected"
     diff -u "$scratch/manual-expected" "$scratch/manual-trace"
 )
+# UFW can display disabled routing even when the configured policy is DROP.
+printf 'DEFAULT_FORWARD_POLICY="DROP"\n' > "$scratch/forward"
+verify_routed_policy 'Default: deny (incoming), allow (outgoing), deny (routed)' "$scratch/forward"
+verify_routed_policy 'Default: deny (incoming), allow (outgoing), disabled (routed)' "$scratch/forward"
+for invalid in 'Default: deny (incoming), allow (outgoing), allow (routed)' 'Default: allow (incoming), allow (outgoing), disabled (routed)' 'Default: deny (incoming), deny (outgoing), disabled (routed)'; do
+    if verify_routed_policy "$invalid" "$scratch/forward"; then exit 1; fi
+done
+for invalid in ACCEPT REJECT; do
+    printf 'DEFAULT_FORWARD_POLICY="%s"\n' "$invalid" > "$scratch/forward"
+    if verify_routed_policy 'Default: deny (incoming), allow (outgoing), disabled (routed)' "$scratch/forward"; then exit 1; fi
+done
+printf 'DEFAULT_FORWARD_POLICY="DROP"\nDEFAULT_FORWARD_POLICY="ACCEPT"\n' > "$scratch/forward"
+if verify_routed_policy 'Default: deny (incoming), allow (outgoing), disabled (routed)' "$scratch/forward"; then exit 1; fi
+: > "$scratch/forward"
+if verify_routed_policy 'Default: deny (incoming), allow (outgoing), disabled (routed)' "$scratch/forward"; then exit 1; fi
 # APT dry-run policy: no removals, exact codec swap, and blocked alternatives.
 apt_plan_allowed amd64 <<'PLAN'
 Inst ufw (1.0 Ubuntu)

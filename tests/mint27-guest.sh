@@ -50,7 +50,7 @@ for executable in users-admin gufw gnome-disks rclone smartctl smartd gparted; d
 done
 rclone version
 smartctl --version
-# Check read-only local Rclone operation without accounts or network credentials.
+# Check a local Rclone copy without accounts or network credentials.
 mkdir -p /tmp/oobe-rclone/source /tmp/oobe-rclone/destination
 printf 'mint27-oobe-rclone\n' > /tmp/oobe-rclone/source/sample.txt
 rclone copy /tmp/oobe-rclone/source /tmp/oobe-rclone/destination

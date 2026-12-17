@@ -10,7 +10,7 @@ Cinnamon, MATE and Xfce are intended targets; live and installed-system compatib
 
 ## Download
 
-For a public repository:
+The repository is public:
 
 ```bash
 curl --fail --show-error --silent --location \
@@ -18,7 +18,7 @@ curl --fail --show-error --silent --location \
   -o setup.sh
 ```
 
-For the private repository, install GitHub CLI separately and authenticate with an account that has read access:
+For an authenticated download (for example, from a private fork), install GitHub CLI separately and authenticate with an account that has read access. Adjust the repository name when using a fork:
 
 ```bash
 gh auth login

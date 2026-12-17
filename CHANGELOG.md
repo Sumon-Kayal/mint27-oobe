@@ -21,12 +21,14 @@ All notable changes to this project are documented here. The format follows the 
 
 - Use Node.js 24-compatible checkout and disable persistent checkout credentials.
 - Consolidate all initial development under alpha.1.
-- Organize user and developer documentation into dedicated guides.
+- Organize user and developer documentation into dedicated guides and simplify the public README.
+- Update documentation for public repository access and successful CodeQL execution.
 
 ### Fixed
 
 - Initial ShellCheck findings and rollback test false positives.
 - Archive readability preflight and manual rollback recovery handling.
+- Accept UFW's disabled-routed status while requiring the persisted DROP policy; add regression coverage for unsafe and missing policies.
 - Hidden APT solver output; allow only the guarded codec replacement rather than unrestricted package removal.
 
 ### Known limitations

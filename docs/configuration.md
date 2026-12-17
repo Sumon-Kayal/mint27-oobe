@@ -30,7 +30,7 @@ All packages are requested through APT using the system's configured repositorie
 | UFW systemd unit | Enabled |
 | Existing explicit rules | Retained |
 
-The default policy applies to traffic not covered by more specific rules. The installer does not reset UFW rules or guarantee that every inbound connection is blocked.
+UFW may display `disabled (routed)` when kernel forwarding is off. Verification accepts that status only when the saved default forwarding policy is `DROP`; it does not enable kernel forwarding. The default policy applies to traffic not covered by more specific rules. The installer does not reset UFW rules or guarantee that every inbound connection is blocked.
 
 ## Other settings
 

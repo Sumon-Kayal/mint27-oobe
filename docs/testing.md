@@ -17,7 +17,7 @@ bash tests/regression.sh
 bash tests/lint.sh
 ```
 
-The regression suite uses mocks and temporary files; it does not install packages or enable the host firewall. It covers OS and package contracts, IPv6 configuration editing, network-service detection, policy command ordering, archive preflight, rollback and EXIT handling, and allowed/rejected APT transaction records.
+The regression suite uses mocks and temporary files; it does not install packages or enable the host firewall. It covers OS and package contracts, IPv6 configuration editing, network-service detection, policy command ordering, routed-status and persisted DROP verification, archive preflight, rollback and EXIT handling, and allowed/rejected APT transaction records.
 
 ShellCheck scans all shell scripts at style severity, including errors, warnings and informational findings. Only narrowly scoped documented suppressions are used. ShellCheck is a development dependency, not an installer dependency.
 
@@ -29,11 +29,11 @@ ShellCheck scans all shell scripts at style severity, including errors, warnings
 | [CodeQL](../.github/workflows/codeql.yml) | ubuntu-latest | Push, pull request, manual |
 | [Mint 27 beta VM integration](../.github/workflows/mint27-integration.yml) | ubuntu-latest | Manual, selected main-branch installer/harness changes |
 
-CodeQL uses the Actions language extractor and security-extended queries to scan GitHub Actions workflow security on every push and pull request (all branches) and manual dispatch. It does not analyze standalone Bash source; ShellCheck and regression tests remain the Bash checks. Code scanning requires an eligible repository and GitHub Code Security where applicable; private repository availability is not assumed. A manually dispatched workflow uses the selected ref.
+CodeQL uses the Actions language extractor and security-extended queries to scan GitHub Actions workflow security on every push and pull request (all branches) and manual dispatch. It does not analyze standalone Bash source; ShellCheck and regression tests remain the Bash checks. Code scanning requires an eligible repository and GitHub Code Security where applicable; private forks may require GitHub Code Security eligibility. The public repository completed CodeQL run #2 successfully. A manually dispatched workflow uses the selected ref.
 
 To run the integration workflow manually, open **Actions → Mint 27 beta VM integration → Run workflow**, choose a branch and select Cinnamon, MATE or Xfce. Cinnamon is the default for automatic runs.
 
-The host downloads the official beta ISO and signed checksum manifest, verifies the pinned Mint signing-key fingerprint and image SHA-256, boots QEMU using KVM when available or TCG otherwise, and supplies a read-only script payload. The guest has 5 GiB RAM and two vCPUs. The workflow timeout is 90 minutes, with a 50-minute guest result deadline. Host, signature, checksum, QEMU and serial logs are uploaded when available and retained for three days. Private repository runner minutes apply.
+The host downloads the official beta ISO and signed checksum manifest, verifies the pinned Mint signing-key fingerprint and image SHA-256, boots QEMU using KVM when available or TCG otherwise, and supplies a read-only script payload. The guest has 5 GiB RAM and two vCPUs. The workflow timeout is 90 minutes, with a 50-minute guest result deadline. Host, signature, checksum, QEMU and serial logs are uploaded when available and retained for three days. Public standard-hosted runner usage follows GitHub's public repository policy; private forks may incur runner-minute charges.
 
 ### Live guest coverage
 
@@ -45,6 +45,10 @@ The host downloads the official beta ISO and signed checksum manifest, verifies 
 - Repeat installation, explicit rule preservation and interactive rollback.
 
 A run succeeds only after the guest emits `MINT27_OOBE_RESULT=PASS`. A booted VM or passing lint job alone is not an integration pass. See the [Actions tab](https://github.com/Sumon-Kayal/mint27-oobe/actions) for current results.
+
+## Integration status
+
+Cinnamon live runs [#3](https://github.com/Sumon-Kayal/mint27-oobe/actions/runs/50116349226) and [#4](https://github.com/Sumon-Kayal/mint27-oobe/actions/runs/50118876430) reached firewall verification after successful package installation and the guarded codec replacement. Both failed because UFW displayed `disabled (routed)` rather than `deny (routed)`. The verifier now accepts either display with a separately checked persisted DROP policy. A fresh passing run is still required.
 
 ## Installed-system acceptance checklist
 

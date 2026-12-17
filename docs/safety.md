@@ -12,7 +12,7 @@ The script rejects detected SSH sessions and active common firewall/container/vi
 
 The installer updates package lists and simulates installation before making changes. It rejects unrelated package removals. A single native `libavcodec62` to `libavcodec-extra62` replacement is permitted only when the paired installation appears in the plan. For that path, an APT protocol 3 pre-install hook checks the actual transaction again before dpkg runs. The no-removal path uses APT's `--no-remove`.
 
-These protections are implemented but the complete live transaction is still under validation. They do not provide a full package rollback or prevent every dependency upgrade. APT failures stop installation.
+The guarded codec replacement and package installation completed in the Cinnamon beta live integration runs #3 and #4; subsequent firewall verification failed. End-to-end validation remains pending. They do not provide a full package rollback or prevent every dependency upgrade. APT failures stop installation.
 
 ## Firewall backups
 
