@@ -77,6 +77,8 @@ restore() {
     boot=$(cat "$dir/boot") || return 1
     [[ $runtime == active || $runtime == inactive ]] || return 1
     [[ $boot == enabled || $boot == disabled ]] || return 1
+    # Reject unreadable archives before disrupting the running firewall.
+    tar -tf "$dir/ufw.tar" >/dev/null || return 1
     ufw --force disable || return 1
     tar -C / -xpf "$dir/ufw.tar" || return 1
     if [[ $runtime == active ]]; then
@@ -86,6 +88,27 @@ restore() {
         ufw --force disable || return 1
     fi
     systemctl "${boot%d}" ufw.service || return 1
+}
+rollback_on_exit() {
+    local rc=$1 dir=$2
+    trap - EXIT INT TERM
+    if (( rc != 0 )); then
+        printf "Setup failed; restoring firewall.\n" >&2
+        restore "$dir" || printf "Automatic rollback failed; use --rollback %s locally.\n" "${dir##*/}" >&2
+    fi
+    exit "$rc"
+}
+manual_rollback() {
+    local target=$1 recovery
+    [[ -f $target/complete && -f $target/ufw.tar ]] || return 1
+    recovery=$(backup) || return 1
+    printf "Pre-rollback recovery backup: %s\n" "${recovery##*/}"
+    if restore "$target"; then
+        return 0
+    fi
+    printf "Rollback failed; restoring pre-rollback state.\n" >&2
+    restore "$recovery" || printf "Recovery failed; retry --rollback %s locally.\n" "${recovery##*/}" >&2
+    return 1
 }
 confirm() {
     local answer
@@ -118,7 +141,7 @@ main() {
     flock -n 9 || fail 'Another OOBE operation is running.'
     if [[ $mode == --rollback ]]; then
         confirm "Restore $id? Changes made to UFW since that backup will be overwritten."
-        restore "$STATE/$id" || fail 'Rollback failed. Inspect UFW locally.'
+        manual_rollback "$STATE/$id" || fail 'Rollback failed. Inspect UFW locally.'
         printf 'Firewall restored. Packages retained.\n'
         return
     fi
@@ -131,7 +154,7 @@ main() {
     dir=$(backup) || fail 'Could not back up firewall; policy unchanged by OOBE.'
     printf 'Firewall backup: %s\n' "${dir##*/}"
     # Roll back the policy if a later command or verification fails.
-    trap 'rc=$?; trap - EXIT; if (( rc != 0 )); then printf "Setup failed; restoring firewall.\n" >&2; restore "$dir" || printf "Automatic rollback failed; use --rollback %s locally.\n" "${dir##*/}" >&2; fi; exit "$rc"' EXIT
+    trap 'rollback_on_exit "$?" "$dir"' EXIT
     trap 'exit 130' INT
     trap 'exit 143' TERM
     apply_policy

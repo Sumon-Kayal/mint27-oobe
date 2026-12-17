@@ -15,10 +15,19 @@ A small, unofficial post-installation setup utility for Linux Mint 27 (Adrien), 
 
 ## Installation
 
-From a local Mint 27 desktop, download the script, inspect it, then execute it. The following URL assumes the project has been published to the proposed repository; it does not work until publication.
+From a local Mint 27 desktop, download the script, inspect it, then execute it. The following URL is for public access; while this repository is private use the authenticated download below.
 
 ```sh
 curl --fail --show-error --silent --location https://raw.githubusercontent.com/Sumon-Kayal/mint27-oobe/main/setup.sh -o setup.sh
+less setup.sh
+bash setup.sh
+```
+
+For private repository testing, authenticate GitHub CLI on the Mint machine and download without putting a token into a URL or command history:
+
+```sh
+gh auth login
+gh api -H 'Accept: application/vnd.github.raw+json' repos/Sumon-Kayal/mint27-oobe/contents/setup.sh -f ref=main --method GET > setup.sh
 less setup.sh
 bash setup.sh
 ```
@@ -40,7 +49,7 @@ The installer prints a backup ID such as `backup-1234abcd`. To restore the firew
 bash setup.sh --rollback backup-1234abcd
 ```
 
-Backups are root-only in `/var/lib/mint27-oobe/`. They capture the UFW files and service/runtime state **after package installation, before firewall changes**. Rollback restores those files and settings; it does not uninstall packages, revert APT changes, restore arbitrary nftables rules or preserve later UFW changes. It may briefly disable UFW during restoration. If automatic recovery fails, use local console access and inspect the backup. A full system snapshot is recommended before testing.
+Backups are root-only in `/var/lib/mint27-oobe/`. They capture the UFW files and service/runtime state **after package installation, before firewall changes**. Rollback restores those files and settings; it does not uninstall packages, revert APT changes, restore arbitrary nftables rules or preserve later UFW changes. It may briefly disable UFW during restoration. Manual rollback first captures a separate recovery backup and attempts to restore it if the requested rollback fails. If automatic recovery fails, use local console access and inspect the backup. A full system snapshot is recommended before testing.
 
 ## Safety and limitations
 
@@ -55,7 +64,7 @@ sudo apt install shellcheck
 bash tests/lint.sh
 ```
 
-CI checks syntax, mocked helper behavior and all ShellCheck diagnostic levels (errors, warnings, info and style). The separate ShellCheck job runs on pushes, pull requests and manual dispatch, and fails on any diagnostic; ShellCheck is a development dependency only. CI it does not enable a firewall on the runner. See `TESTING.md` for the manual VM acceptance checklist.
+CI checks syntax, mocked helper behavior and all ShellCheck diagnostic levels (errors, warnings, info and style). The separate ShellCheck job runs on pushes, pull requests and manual dispatch, and fails on any diagnostic; ShellCheck is a development dependency only. CI does not enable a firewall on the runner. See `TESTING.md` for the manual VM acceptance checklist.
 
 ## License
 

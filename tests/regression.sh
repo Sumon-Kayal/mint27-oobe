@@ -21,7 +21,7 @@ set_ipv6 "$scratch/ufw"
 printf 'OTHER=value\n' > "$scratch/ufw"
 set_ipv6 "$scratch/ufw"
 grep -qx IPV6=yes "$scratch/ufw"
-( unset SSH_CONNECTION SSH_CLIENT SSH_TTY; ! remote_session || exit 1; SSH_CLIENT=test; remote_session )
+( unset SSH_CONNECTION SSH_CLIENT SSH_TTY; ! remote_session || exit 1; SSH_CLIENT='test'; remote_session )
 # Mock systemctl; no system firewall or package changes occur.
 systemctl() { [[ $* == 'is-active --quiet docker.service' ]]; }
 ! conflicts || exit 1
@@ -66,5 +66,43 @@ EXPECTED
     ! grep -qx 'ufw --force enable' "$trace" || exit 1
     printf 'invalid\n' > "$scratch/backup/runtime"
     ! restore "$scratch/backup" || exit 1
+    printf 'active\n' > "$scratch/backup/runtime"
+    : > "$trace"
+    tar() { return 1; }
+    ! restore "$scratch/backup" || exit 1
+    [[ ! -s $trace ]]
 )
-printf 'Regression checks passed.\n' 
+# Exercise the EXIT handler with success, failure and failed recovery.
+(
+    restore() { printf '%s\n' "$1" >> "$scratch/recovery-trace"; }
+    trap 'rollback_on_exit "$?" "$scratch/backup"' EXIT
+    exit 0
+)
+[[ ! -e $scratch/recovery-trace ]]
+rc=0
+(
+    restore() { printf '%s\n' "$1" >> "$scratch/recovery-trace"; }
+    trap 'rollback_on_exit "$?" "$scratch/backup"' EXIT
+    exit 42
+) || rc=$?
+[[ $rc == 42 ]]
+grep -Fxq "$scratch/backup" "$scratch/recovery-trace"
+rc=0
+(
+    restore() { return 1; }
+    trap 'rollback_on_exit "$?" "$scratch/backup"' EXIT
+    exit 43
+) 2> "$scratch/recovery-error" || rc=$?
+[[ $rc == 43 ]]
+grep -q 'Automatic rollback failed' "$scratch/recovery-error"
+# Failed manual rollback attempts the separately captured recovery backup.
+(
+    mkdir -p "$scratch/target"
+    touch "$scratch/target/complete" "$scratch/target/ufw.tar"
+    backup() { printf '%s\n' "$scratch/recovery"; }
+    restore() { printf '%s\n' "$1" >> "$scratch/manual-trace"; [[ $1 == "$scratch/recovery" ]]; }
+    ! manual_rollback "$scratch/target" || exit 1
+    printf '%s\n' "$scratch/target" "$scratch/recovery" > "$scratch/manual-expected"
+    diff -u "$scratch/manual-expected" "$scratch/manual-trace"
+)
+printf 'Regression checks passed.\n'

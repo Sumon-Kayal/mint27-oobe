@@ -9,15 +9,19 @@ jobs:
   shell-tests:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
       - name: Bash syntax
-        run: bash -n setup.sh && bash -n tests/regression.sh
+        run: bash -n setup.sh && bash -n tests/regression.sh && bash -n tests/lint.sh
       - name: Regression checks
         run: bash tests/regression.sh
   shellcheck:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
       - name: Install ShellCheck
         run: |
           sudo apt-get update

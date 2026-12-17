@@ -14,6 +14,11 @@ Pending on actual Cinnamon, MATE and Xfce installations. Take a VM snapshot firs
 - [ ] Test SSH rejection, conflicting services, wrong OS and unavailable package.
 - [ ] Run twice and check the configuration, backups and package state.
 
+## Mocked recovery tests
+
+- Regression checks exercise successful and failed EXIT traps, preservation of exit codes, corrupt archive preflight and manual rollback fallback.
+- These mocks do not prove actual UFW restoration on a live host.
+
 ## Static analysis
 
 - Run `bash tests/lint.sh` after installing ShellCheck.
