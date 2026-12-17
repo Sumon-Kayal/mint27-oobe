@@ -1,17 +1,35 @@
 # Changelog
 
-## 1.0.0-alpha.1
+All notable changes to this project are documented here. The format follows the grouping conventions of [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and uses [Semantic Versioning](https://semver.org/).
 
-- Initial Bash installer, UFW desktop policy, GUFW, GNOME Users and Groups and official multimedia codecs.
-- Firewall backup, rollback, verification and basic conflict detection.
-- Mocked regression checks and GitHub Actions workflow.
-- Add a dedicated ShellCheck CI job with explicit installation and all diagnostic levels enabled.
-- Automatically discover shell scripts with a reusable local lint command.
-- ShellCheck remains a development-only dependency; installer behavior is unchanged.
-- Resolve the initial ShellCheck warnings and update checkout to the Node.js 24 runtime.
-- Add archive preflight checks, a manual rollback recovery backup, and mocked EXIT handler tests.
-- Document authenticated private-repository testing.
-- Add experimental Mint 27 beta live-VM integration on ubuntu-latest with signed ISO verification, selectable desktops, QEMU acceleration detection and log artifacts.
-- Print APT solver plans and permit only the native FFmpeg 62 to extra62 codec replacement, guarded again before dpkg execution; reject unrelated removals.
-- Install GNOME Disks, Rclone, smartmontools and GParted by default; verify all eight packages and required commands, with a local Rclone transfer smoke test. No automatic partition operations or cloud account setup.
-- Installed Mint 27 VM acceptance testing pending.
+## [1.0.0-alpha.1] — Unreleased
+
+### Added
+
+- Initial Bash installer for Linux Mint 27, including UFW, GUFW, GNOME Users and Groups and Mint Multimedia Codecs.
+- GNOME Disks, Rclone, smartmontools and GParted as default packages.
+- Desktop firewall defaults, IPv6 configuration, backup, verification and rollback.
+- Common network-service conflict detection and concurrent-operation locking.
+- APT simulation and a restricted native FFmpeg codec variant replacement guard.
+- Regression tests, full ShellCheck linting and GitHub Actions workflows.
+- Experimental signed Mint 27 beta QEMU integration on ubuntu-latest with selectable desktops, hardware acceleration detection and log artifacts.
+- Local Rclone transfer and SMART utility checks in the guest.
+- Authenticated private-repository installation instructions, contribution guidelines and security reporting guidance.
+
+### Changed
+
+- Use Node.js 24-compatible checkout and disable persistent checkout credentials.
+- Consolidate all initial development under alpha.1.
+- Organize user and developer documentation into dedicated guides.
+
+### Fixed
+
+- Initial ShellCheck findings and rollback test false positives.
+- Archive readability preflight and manual rollback recovery handling.
+- Hidden APT solver output; allow only the guarded codec replacement rather than unrestricted package removal.
+
+### Known limitations
+
+- Live integration and installed-system acceptance are not yet complete.
+- Firewall rollback does not undo package changes.
+- GUI interaction, codec playback, physical SMART data, cloud configuration, real IPv6 filtering and reboot persistence require additional validation.
