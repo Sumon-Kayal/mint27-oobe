@@ -66,6 +66,12 @@ bash tests/lint.sh
 
 CI checks syntax, mocked helper behavior and all ShellCheck diagnostic levels (errors, warnings, info and style). The separate ShellCheck job runs on pushes, pull requests and manual dispatch, and fails on any diagnostic; ShellCheck is a development dependency only. CI does not enable a firewall on the runner. See `TESTING.md` for the manual VM acceptance checklist.
 
+## Mint 27 beta VM integration
+
+Run **Mint 27 beta VM integration** from the Actions tab (select a branch and Cinnamon, MATE or Xfce). A push modifying the integration workflow or its harness also starts a Cinnamon smoke test. The host uses `ubuntu-latest`, QEMU/KVM when available or TCG otherwise, and the official beta live ISO verified against the signed Mint checksum manifest. No firewall changes are applied to the host. Logs are retained as an artifact for three days.
+
+The guest runs the installer, verifies package and firewall state, probes real IPv4 inbound filtering and outbound HTTPS, repeats setup, and exercises rollback. It must emit an explicit success marker. This is a disposable live session, not a disk installation: GUI interaction, actual multimedia playback, IPv6 packet filtering and reboot persistence still require installed-VM acceptance tests. Beta repositories and live boot can change; a green run is not assumed until verified. Private-repository runner minutes apply.
+
 ## License
 
 GPL-3.0-only. Dependencies retain their own licenses.

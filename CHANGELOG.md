@@ -11,4 +11,5 @@
 - Resolve the initial ShellCheck warnings and update checkout to the Node.js 24 runtime.
 - Add archive preflight checks, a manual rollback recovery backup, and mocked EXIT handler tests.
 - Document authenticated private-repository testing.
-- Live Mint 27 VM validation pending.
+- Add experimental Mint 27 beta live-VM integration on ubuntu-latest with signed ISO verification, selectable desktops, QEMU acceleration detection and log artifacts.
+- Installed Mint 27 VM acceptance testing pending.

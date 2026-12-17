@@ -1,0 +1,52 @@
+name: Mint 27 beta VM integration
+on:
+  workflow_dispatch:
+    inputs:
+      desktop:
+        description: Mint desktop edition
+        type: choice
+        default: cinnamon
+        options:
+          - cinnamon
+          - mate
+          - xfce
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/mint27-integration.yml'
+      - 'tests/mint27-host.sh'
+      - 'tests/mint27-guest.sh'
+permissions:
+  contents: read
+jobs:
+  mint27-live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Install VM tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends qemu-system-x86 xorriso gnupg curl shellcheck
+      - name: Validate integration scripts
+        run: |
+          bash -n tests/mint27-host.sh
+          bash -n tests/mint27-guest.sh
+          bash tests/lint.sh
+      - name: Boot and test signed Mint 27 beta ISO
+        env:
+          DESKTOP: ${{ inputs.desktop || 'cinnamon' }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/mint27-logs"
+          bash tests/mint27-host.sh "$DESKTOP" "$RUNNER_TEMP/mint27-logs" 2>&1 | tee "$RUNNER_TEMP/mint27-logs/host.log"
+        shell: bash
+      - name: Upload integration logs
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: mint27-beta-${{ inputs.desktop || 'cinnamon' }}-logs
+          path: ${{ runner.temp }}/mint27-logs/
+          if-no-files-found: warn
+          retention-days: 3
