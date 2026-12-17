@@ -60,7 +60,7 @@ cp setup.sh "$work/payload/setup.sh"
 cp tests/mint27-guest.sh "$work/payload/guest.sh"
 xorriso -as mkisofs -quiet -R -J -V OOBECI -o "$work/payload.iso" "$work/payload"
 # Use KVM when it is exposed and functional; otherwise emulate in software.
-accel=(-accel tcg,thread=multi -cpu max)
+accel=(-accel 'tcg,thread=multi' -cpu max)
 if [[ -c /dev/kvm ]]; then
     sudo chown "$(id -u):$(id -g)" /dev/kvm || true
     probe_rc=0

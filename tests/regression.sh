@@ -75,7 +75,7 @@ EXPECTED
 # Exercise the EXIT handler with success, failure and failed recovery.
 (
     # Invoked indirectly by the EXIT trap through rollback_on_exit.
-    # shellcheck disable=SC2317
+    # shellcheck disable=SC2317,SC2329
     restore() { printf '%s\n' "$1" >> "$scratch/recovery-trace"; }
     trap 'rollback_on_exit "$?" "$scratch/backup"' EXIT
     exit 0
@@ -84,7 +84,7 @@ EXPECTED
 rc=0
 (
     # Invoked indirectly by the EXIT trap through rollback_on_exit.
-    # shellcheck disable=SC2317
+    # shellcheck disable=SC2317,SC2329
     restore() { printf '%s\n' "$1" >> "$scratch/recovery-trace"; }
     trap 'rollback_on_exit "$?" "$scratch/backup"' EXIT
     exit 42
@@ -94,7 +94,7 @@ grep -Fxq "$scratch/backup" "$scratch/recovery-trace"
 rc=0
 (
     # Invoked indirectly by the EXIT trap through rollback_on_exit.
-    # shellcheck disable=SC2317
+    # shellcheck disable=SC2317,SC2329
     restore() { return 1; }
     trap 'rollback_on_exit "$?" "$scratch/backup"' EXIT
     exit 43

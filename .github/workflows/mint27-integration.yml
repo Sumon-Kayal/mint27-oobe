@@ -31,10 +31,12 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends qemu-system-x86 xorriso gnupg curl shellcheck
       - name: Validate integration scripts
+        shell: bash
         run: |
+          mkdir -p "$RUNNER_TEMP/mint27-logs"
           bash -n tests/mint27-host.sh
           bash -n tests/mint27-guest.sh
-          bash tests/lint.sh
+          bash tests/lint.sh 2>&1 | tee "$RUNNER_TEMP/mint27-logs/lint.log"
       - name: Boot and test signed Mint 27 beta ISO
         env:
           DESKTOP: ${{ inputs.desktop || 'cinnamon' }}
