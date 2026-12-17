@@ -1,8 +1,7 @@
 # Mint 27 OOBE
 
-[![Regression checks](https://github.com/Sumon-Kayal/mint27-oobe/actions/workflows/regression.yml/badge.svg?branch=main)](https://github.com/Sumon-Kayal/mint27-oobe/actions/workflows/regression.yml) [![Mint 27 VM integration](https://github.com/Sumon-Kayal/mint27-oobe/actions/workflows/mint27-integration.yml/badge.svg?branch=main)](https://github.com/Sumon-Kayal/mint27-oobe/actions/workflows/mint27-integration.yml) [![CodeQL](https://github.com/Sumon-Kayal/mint27-oobe/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/Sumon-Kayal/mint27-oobe/actions/workflows/codeql.yml)
-
 <p align="center">
+  [![Regression checks](https://github.com/Sumon-Kayal/mint27-oobe/actions/workflows/regression.yml/badge.svg?branch=main)](https://github.com/Sumon-Kayal/mint27-oobe/actions/workflows/regression.yml) [![Mint 27 VM integration](https://github.com/Sumon-Kayal/mint27-oobe/actions/workflows/mint27-integration.yml/badge.svg?branch=main)](https://github.com/Sumon-Kayal/mint27-oobe/actions/workflows/mint27-integration.yml) [![CodeQL](https://github.com/Sumon-Kayal/mint27-oobe/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/Sumon-Kayal/mint27-oobe/actions/workflows/codeql.yml)
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0--only-blue.svg" alt="GPL-3.0-only"></a>
 </p>
 
