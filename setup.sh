@@ -3,7 +3,8 @@
 set -Eeuo pipefail
 export LC_ALL=C
 VERSION=1.0.0-alpha.1
-PACKAGES=(ufw gufw gnome-system-tools mint-meta-codecs)
+PACKAGES=(ufw gufw gnome-system-tools mint-meta-codecs gnome-disk-utility rclone smartmontools gparted)
+REQUIRED_COMMANDS=(ufw gufw users-admin gnome-disks rclone smartctl smartd gparted)
 STATE=/var/lib/mint27-oobe
 fail() { printf 'Error: %s\n' "$*" >&2; exit 1; }
 usage() { printf '%s\n' 'Mint 27 OOBE' 'Usage: bash setup.sh [--yes | --check | --rollback BACKUP_ID | --help | --version]' 'Run locally. --yes accepts the desktop firewall policy and package installation.'; }
@@ -107,7 +108,9 @@ verify() {
     for p in "${PACKAGES[@]}"; do
         [[ $(dpkg-query -W -f='${Status}' "$p" 2>/dev/null) == 'install ok installed' ]] || return 1
     done
-    command -v users-admin >/dev/null || return 1
+    for p in "${REQUIRED_COMMANDS[@]}"; do
+        command -v "$p" >/dev/null || return 1
+    done
     status=$(ufw status verbose) || return 1
     printf '%s\n' "$status"
     grep -qx 'Status: active' <<< "$status" || return 1
@@ -207,7 +210,7 @@ main() {
         printf 'Firewall restored. Packages retained.\n'
         return
     fi
-    printf '%s\n' 'Installing UFW, GUFW, GNOME Users and Groups, Mint codecs.' 'Existing UFW rules are retained. New inbound and routed traffic is denied by default.' 'Local services, file sharing, VMs or custom firewall rules may require manual review.'
+    printf '%s\n' 'Installing UFW, GUFW, GNOME Users and Groups, Mint codecs, GNOME Disks, Rclone, SMART tools and GParted.' 'Existing UFW rules are retained. New inbound and routed traffic is denied by default.' 'Local services, file sharing, VMs or custom firewall rules may require manual review.' 'Disk utilities are installed without partitioning or formatting any drive. Rclone remotes are not configured. SMART monitoring uses distribution package defaults.'
     if [[ $mode != --yes ]]; then confirm 'Continue?'; fi
     install_packages
     conflicts || fail 'Network service conflict detected after package installation.'

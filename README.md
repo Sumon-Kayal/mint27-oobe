@@ -10,6 +10,10 @@ A small, unofficial post-installation setup utility for Linux Mint 27 (Adrien), 
 - GUFW graphical firewall management.
 - GNOME Users and Groups (`gnome-system-tools`, command `users-admin`).
 - Official Mint Multimedia Codecs (`mint-meta-codecs`).
+- GNOME Disks (`gnome-disk-utility`) for drive management, imaging and SMART information where supported.
+- Rclone (`rclone`) for local and cloud file transfers. No account, remote or mount is automatically configured; use `rclone config` as your normal user.
+- SMART tools (`smartmontools`, `smartctl`, `smartd`) using distribution package defaults. Hardware support and monitoring/notification settings vary.
+- GParted (`gparted`) for advanced partition management. Installation does not repartition or format any disk.
 - APT dependencies only, no PPAs added or system-wide upgrades requested. APT may replace the standard FFmpeg libavcodec62 with the matching libavcodec-extra62 codec variant; unrelated package removals are refused by both the simulated and actual transaction guards.
 - Firewall configuration backup, verification and rollback. Existing explicit UFW rules are retained and may override defaults.
 
@@ -68,9 +72,9 @@ CI checks syntax, mocked helper behavior and all ShellCheck diagnostic levels (e
 
 ## Mint 27 beta VM integration
 
-Run **Mint 27 beta VM integration** from the Actions tab (select a branch and Cinnamon, MATE or Xfce). A push modifying the integration workflow or its harness also starts a Cinnamon smoke test. The host uses `ubuntu-latest`, QEMU/KVM when available or TCG otherwise, and the official beta live ISO verified against the signed Mint checksum manifest. No firewall changes are applied to the host. Logs are retained as an artifact for three days.
+Run **Mint 27 beta VM integration** from the Actions tab (select a branch and Cinnamon, MATE or Xfce). A push modifying the installer, integration workflow or its harness also starts a Cinnamon smoke test. The host uses `ubuntu-latest`, QEMU/KVM when available or TCG otherwise, and the official beta live ISO verified against the signed Mint checksum manifest. No firewall changes are applied to the host. Logs are retained as an artifact for three days.
 
-The guest runs the installer, verifies package and firewall state, probes real IPv4 inbound filtering and outbound HTTPS, repeats setup, and exercises rollback. It must emit an explicit success marker. This is a disposable live session, not a disk installation: GUI interaction, actual multimedia playback, IPv6 packet filtering and reboot persistence still require installed-VM acceptance tests. Beta repositories and live boot can change; a green run is not assumed until verified. Private-repository runner minutes apply.
+The guest runs the installer, verifies all eight packages, executable availability, local Rclone file transfer and SMART tool availability, checks firewall state, probes real IPv4 inbound filtering and outbound HTTPS, repeats setup, and exercises rollback. It must emit an explicit success marker. This is a disposable live session, not a disk installation: GUI interaction, actual multimedia playback, physical SMART health reporting, configured cloud remotes, IPv6 packet filtering and reboot persistence still require installed-VM acceptance tests. Beta repositories and live boot can change; a green run is not assumed until verified. Private-repository runner minutes apply.
 
 ## License
 

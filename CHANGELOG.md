@@ -13,4 +13,5 @@
 - Document authenticated private-repository testing.
 - Add experimental Mint 27 beta live-VM integration on ubuntu-latest with signed ISO verification, selectable desktops, QEMU acceleration detection and log artifacts.
 - Print APT solver plans and permit only the native FFmpeg 62 to extra62 codec replacement, guarded again before dpkg execution; reject unrelated removals.
+- Install GNOME Disks, Rclone, smartmontools and GParted by default; verify all eight packages and required commands, with a local Rclone transfer smoke test. No automatic partition operations or cloud account setup.
 - Installed Mint 27 VM acceptance testing pending.

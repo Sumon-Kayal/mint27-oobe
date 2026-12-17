@@ -42,11 +42,23 @@ bash setup.sh --yes | tee /tmp/oobe-first.log
 bash setup.sh --check
 first=$(sed -n 's/^Firewall backup: \(backup-[[:alnum:]]\{8\}\)$/\1/p' /tmp/oobe-first.log)
 [[ $first =~ ^backup-[[:alnum:]]{8}$ ]]
-for pkg in ufw gufw gnome-system-tools mint-meta-codecs; do
+for pkg in ufw gufw gnome-system-tools mint-meta-codecs gnome-disk-utility rclone smartmontools gparted; do
     dpkg-query -W -f='${Package} ${Status}\n' "$pkg"
 done
-command -v users-admin
-command -v gufw
+for executable in users-admin gufw gnome-disks rclone smartctl smartd gparted; do
+    command -v "$executable"
+done
+rclone version
+smartctl --version
+# Check read-only local Rclone operation without accounts or network credentials.
+mkdir -p /tmp/oobe-rclone/source /tmp/oobe-rclone/destination
+printf 'mint27-oobe-rclone\n' > /tmp/oobe-rclone/source/sample.txt
+rclone copy /tmp/oobe-rclone/source /tmp/oobe-rclone/destination
+diff -u /tmp/oobe-rclone/source/sample.txt /tmp/oobe-rclone/destination/sample.txt
+# A virtual disk may not expose physical SMART data; do not require it.
+smartctl --scan
+# Do not alter disks or launch destructive operations during CI.
+echo 'Additional utility package and executable checks passed.'
 # Test an actual IPv4 inbound TCP connection from an isolated network namespace.
 ip netns add oobe-test
 ip link add oobe-host type veth peer name oobe-peer

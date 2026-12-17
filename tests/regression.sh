@@ -4,6 +4,9 @@ set -Eeuo pipefail
 cd "$(dirname "$0")/.."
 # shellcheck source=setup.sh
 source ./setup.sh
+# Keep the complete default package and executable contracts covered.
+[[ "${PACKAGES[*]}" == 'ufw gufw gnome-system-tools mint-meta-codecs gnome-disk-utility rclone smartmontools gparted' ]]
+[[ "${REQUIRED_COMMANDS[*]}" == 'ufw gufw users-admin gnome-disks rclone smartctl smartd gparted' ]]
 scratch=$(mktemp -d)
 trap 'rm -rf "$scratch"' EXIT
 printf 'ID=linuxmint\nVERSION_ID=27\n' > "$scratch/os"
