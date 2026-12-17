@@ -22,6 +22,68 @@ conflicts() {
         fi
     done
 }
+# Only the official FFmpeg 62 -> extra62 codec variant may replace an installed
+# package. Reject all other removals and require the paired installation.
+apt_plan_allowed() {
+    local arch=$1
+    awk -v arch="$arch" '
+        $1 == "Remv" || $1 == "Purg" {
+            if ($1 != "Remv" || ($2 != "libavcodec62" && $2 != "libavcodec62:" arch)) bad=1
+            removed++
+        }
+        $1 == "Inst" && ($2 == "libavcodec-extra62" || $2 == "libavcodec-extra62:" arch) {extra=1}
+        END {exit (bad || removed > 1 || (removed && !extra))}
+    '
+}
+write_apt_guard() {
+    local path=$1 arch=$2
+    [[ $arch =~ ^[a-z0-9-]+$ ]] || return 1
+    {
+        printf '#!/bin/sh\narch=%s\n' "$arch"
+        cat <<'GUARD'
+# APT protocol 3: check the actual transaction before dpkg is invoked.
+exec awk -v arch="$arch" '
+    NR == 1 {if ($0 != "VERSION 3") bad=1; next}
+    !actions {if ($0 == "") actions=1; next}
+    NF == 0 {next}
+    NF != 9 {bad=1; next}
+    $9 == "**REMOVE**" {
+        if ($1 != "libavcodec62" || $3 != arch) bad=1
+        removed++
+    }
+    $1 == "libavcodec-extra62" && $7 == arch && $9 !~ /^\*\*/ {extra=1}
+    END {
+        if (NR == 0 || !actions || bad || removed > 1 || (removed && !extra)) {
+            print "OOBE refused an unexpected APT transaction" > "/dev/stderr"
+            exit 1
+        }
+    }
+'
+GUARD
+    } > "$path" || return 1
+    chmod 0700 "$path"
+}
+install_packages() (
+    local plan arch work
+    apt-get -o APT::Update::Error-Mode=any update
+    arch=$(dpkg --print-architecture)
+    # Simulate without --no-remove so APT shows exactly what it proposes.
+    plan=$(apt-get -s install "${PACKAGES[@]}") || { printf '%s\n' "$plan" >&2; return 1; }
+    printf '%s\n' "$plan"
+    apt_plan_allowed "$arch" <<< "$plan" || fail 'APT would remove unrelated packages; nothing installed.'
+    if ! grep -q '^Remv ' <<< "$plan"; then
+        apt-get -y --no-remove install "${PACKAGES[@]}"
+        return
+    fi
+    printf '%s\n' 'Replacing standard FFmpeg libavcodec62 with the official extended codec variant.'
+    work=$(mktemp -d "$STATE/apt-guard-XXXXXXXX")
+    trap 'rm -rf -- "$work"' EXIT
+    write_apt_guard "$work/guard" "$arch"
+    # Enforce the same policy against the actual APT transaction, under its lock.
+    apt-get -y -o "DPkg::Pre-Install-Pkgs::=$work/guard" \
+        -o "DPkg::Tools::Options::$work/guard::Version=3" \
+        install "${PACKAGES[@]}"
+)
 set_ipv6() {
     local file=$1
     if grep -Eq '^[[:space:]]*IPV6=' "$file"; then
@@ -147,9 +209,7 @@ main() {
     fi
     printf '%s\n' 'Installing UFW, GUFW, GNOME Users and Groups, Mint codecs.' 'Existing UFW rules are retained. New inbound and routed traffic is denied by default.' 'Local services, file sharing, VMs or custom firewall rules may require manual review.'
     if [[ $mode != --yes ]]; then confirm 'Continue?'; fi
-    apt-get -o APT::Update::Error-Mode=any update
-    apt-get -s --no-remove install "${PACKAGES[@]}" >/dev/null
-    apt-get -y --no-remove install "${PACKAGES[@]}"
+    install_packages
     conflicts || fail 'Network service conflict detected after package installation.'
     dir=$(backup) || fail 'Could not back up firewall; policy unchanged by OOBE.'
     printf 'Firewall backup: %s\n' "${dir##*/}"

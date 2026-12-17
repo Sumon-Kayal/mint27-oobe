@@ -37,6 +37,7 @@ df -h /
 systemctl start NetworkManager.service
 nm-online -q -t 90
 cd /run/oobe-ci
+apt-cache policy libavcodec62 libavcodec-extra62 mint-meta-codecs || true
 bash setup.sh --yes | tee /tmp/oobe-first.log
 bash setup.sh --check
 first=$(sed -n 's/^Firewall backup: \(backup-[[:alnum:]]\{8\}\)$/\1/p' /tmp/oobe-first.log)

@@ -96,7 +96,9 @@ while kill -0 "$vm_pid" 2>/dev/null && (( SECONDS < deadline )); do
     fi
     sleep 5
 done
-tail -n 100 "$logs/serial.log" || true
+tail -n 240 "$logs/serial.log" || true
+# Retain package solver lines even when shutdown messages fill the tail.
+grep -aE '^(Remv |Purg |Inst |E:|Error:|OOBE refused|MINT27_OOBE_RESULT=)' "$logs/serial.log" || true
 grep -aEq '^MINT27_OOBE_RESULT=PASS[[:space:]]?$' "$logs/serial.log" ||
     { echo 'Mint integration failed or timed out: inspect serial and QEMU logs.' >&2; exit 1; }
 echo 'Mint 27 live VM integration passed.'

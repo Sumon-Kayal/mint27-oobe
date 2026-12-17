@@ -28,3 +28,5 @@ Pending on actual Cinnamon, MATE and Xfce installations. Take a VM snapshot firs
 ## Automated Mint beta live VM
 
 The integration workflow runs on `ubuntu-latest` and boots a signed official beta ISO in QEMU. Cinnamon is the default; MATE and Xfce can be selected manually. The test checks installation, UFW defaults, IPv6 configuration, actual IPv4 inbound allow/deny, outbound HTTPS, explicit rule preservation, repeated installation and interactive rollback. Serial logs and ISO verification logs are uploaded on completion. A live session cannot establish installed-system reboot persistence, GUI behavior, codec playback or real IPv6 traffic filtering; those remain in the manual checklist.
+
+- APT safety regression: allow a no-removal plan or exact native codec replacement; reject unrelated removal, wrong architecture, missing replacement and unsupported hook protocol. The actual APT hook is tested with mock transaction records.

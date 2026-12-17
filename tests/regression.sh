@@ -111,4 +111,50 @@ grep -q 'Automatic rollback failed' "$scratch/recovery-error"
     printf '%s\n' "$scratch/target" "$scratch/recovery" > "$scratch/manual-expected"
     diff -u "$scratch/manual-expected" "$scratch/manual-trace"
 )
+# APT dry-run policy: no removals, exact codec swap, and blocked alternatives.
+apt_plan_allowed amd64 <<'PLAN'
+Inst ufw (1.0 Ubuntu)
+PLAN
+apt_plan_allowed amd64 <<'PLAN'
+Remv libavcodec62 [1.0]
+Inst libavcodec-extra62 (1.0 Ubuntu)
+PLAN
+if apt_plan_allowed amd64 <<'PLAN'
+Remv libavcodec62 [1.0]
+PLAN
+then exit 1; fi
+if apt_plan_allowed amd64 <<'PLAN'
+Remv libavcodec62 [1.0]
+Remv cinnamon [1.0]
+Inst libavcodec-extra62 (1.0 Ubuntu)
+PLAN
+then exit 1; fi
+if apt_plan_allowed amd64 <<'PLAN'
+Remv libavcodec62:i386 [1.0]
+Inst libavcodec-extra62 (1.0 Ubuntu)
+PLAN
+then exit 1; fi
+# Check the actual transaction hook independently of APT or dpkg.
+write_apt_guard "$scratch/guard" amd64
+"$scratch/guard" <<'PLAN'
+VERSION 3
+APT::Example=1
+
+libavcodec62 1 amd64 same > - - none **REMOVE**
+libavcodec-extra62 - - none < 1 amd64 same /tmp/extra.deb
+PLAN
+if "$scratch/guard" <<'PLAN'
+VERSION 3
+
+libavcodec62 1 amd64 same > - - none **REMOVE**
+libavcodec-extra62 - - none < 1 amd64 same /tmp/extra.deb
+cinnamon 1 amd64 none > - - none **REMOVE**
+PLAN
+then exit 1; fi
+if "$scratch/guard" <<'PLAN'
+VERSION 2
+
+libavcodec62 1 > - **REMOVE**
+PLAN
+then exit 1; fi
 printf 'Regression checks passed.\n'

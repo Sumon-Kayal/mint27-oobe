@@ -10,7 +10,7 @@ A small, unofficial post-installation setup utility for Linux Mint 27 (Adrien), 
 - GUFW graphical firewall management.
 - GNOME Users and Groups (`gnome-system-tools`, command `users-admin`).
 - Official Mint Multimedia Codecs (`mint-meta-codecs`).
-- APT dependencies only, no PPAs added or system-wide upgrades requested.
+- APT dependencies only, no PPAs added or system-wide upgrades requested. APT may replace the standard FFmpeg libavcodec62 with the matching libavcodec-extra62 codec variant; unrelated package removals are refused by both the simulated and actual transaction guards.
 - Firewall configuration backup, verification and rollback. Existing explicit UFW rules are retained and may override defaults.
 
 ## Installation
@@ -53,7 +53,7 @@ Backups are root-only in `/var/lib/mint27-oobe/`. They capture the UFW files and
 
 ## Safety and limitations
 
-Use locally, not over SSH. The installer checks for common running firewall/container/virtualization services and refuses if detected. This is not exhaustive: custom nftables rules, manually started services, VPNs, virtual networking and remote sessions without SSH environment variables may not be detected. Review these manually. Existing explicit UFW rules may allow incoming connections; the installer intentionally does not erase them. The default routed policy can affect forwarding. Package installation may require codec licensing confirmation; APT failures stop installation. Codec availability and hardware playback depend on the system. No user or group membership is modified. Re-running is supported and creates a new backup. No automatic full OS rollback is provided.
+Use locally, not over SSH. The installer checks for common running firewall/container/virtualization services and refuses if detected. This is not exhaustive: custom nftables rules, manually started services, VPNs, virtual networking and remote sessions without SSH environment variables may not be detected. Review these manually. Existing explicit UFW rules may allow incoming connections; the installer intentionally does not erase them. The default routed policy can affect forwarding. The codec library replacement is not undone by firewall rollback. Package installation may require codec licensing confirmation; APT failures stop installation. Codec availability and hardware playback depend on the system. No user or group membership is modified. Re-running is supported and creates a new backup. No automatic full OS rollback is provided.
 
 ## Testing
 
