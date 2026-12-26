@@ -46,7 +46,9 @@ The host downloads the official beta ISO and signed checksum manifest, verifies 
 
 A run succeeds only after the guest emits `MINT27_OOBE_RESULT=PASS`. A booted VM or passing lint job alone is not an integration pass. See the [Actions tab](https://github.com/Sumon-Kayal/mint27-oobe/actions) for current results.
 
-## Integration status
+## Integration and host smoke-test status
+
+A maintainer reported on 26 December 2026 that the installer is working on a Linux Mint 27 system. This is recorded as one successful host smoke test; the exact desktop edition, test steps, command output and reboot/persistence results were not captured in the report. Do not interpret it as validation across Cinnamon, MATE and Xfce or as proof of every feature.
 
 Cinnamon live runs [#3](https://github.com/Sumon-Kayal/mint27-oobe/actions/runs/50116349226) and [#4](https://github.com/Sumon-Kayal/mint27-oobe/actions/runs/50118876430) reached firewall verification after successful package installation and the guarded codec replacement. Both failed because UFW displayed `disabled (routed)` rather than `deny (routed)`. The verifier now accepts either display with a separately checked persisted DROP policy. A fresh passing run is still required.
 
