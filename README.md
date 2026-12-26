@@ -30,15 +30,12 @@ Requires Linux Mint 27, a local desktop terminal, internet access and sudo privi
 > Alpha software (v1.0.0-alpha.1). Test in a disposable VM first; live integration and installed-system validation are not complete.
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Sumon-Kayal/mint27-oobe/main/setup.sh -o setup.sh
+curl -fsSL https://raw.githubusercontent.com/Sumon-Kayal/mint27-oobe/main/setup.sh -o setup.sh && bash setup.sh
 ```
 
-After a successful download, review the script before running it:
+Run it as your normal user. The script checks the system, asks for your `sudo` password if needed, and asks for confirmation before making changes.
 
-```bash
-less setup.sh
-bash setup.sh
-```
+To review the script first, run the download part alone, then `less setup.sh` and `bash setup.sh`.
 
 ## Usage
 
