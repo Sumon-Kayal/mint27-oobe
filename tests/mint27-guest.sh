@@ -79,10 +79,10 @@ probe() {
 # Positive control: explicit rule makes the listener reachable.
 ufw allow in on oobe-host to any port 18765 proto tcp
 for _ in 1 2 3 4 5; do
-    if probe | grep -qx mint27-oobe-test; then break; fi
+    if grep -qx mint27-oobe-test <<< "$(probe)"; then break; fi
     sleep 1
 done
-probe | grep -qx mint27-oobe-test
+grep -qx mint27-oobe-test <<< "$(probe)"
 ufw --force delete allow in on oobe-host to any port 18765 proto tcp
 if probe; then echo 'Unexpected inbound access without an allow rule' >&2; exit 1; fi
 echo 'Inbound IPv4 default deny verified.'
@@ -97,13 +97,13 @@ bash setup.sh --yes | tee /tmp/oobe-second.log
 bash setup.sh --check
 second=$(sed -n 's/^Firewall backup: \(backup-[[:alnum:]]\{8\}\)$/\1/p' /tmp/oobe-second.log)
 [[ $second =~ ^backup-[[:alnum:]]{8}$ && $first != "$second" ]]
-probe | grep -qx mint27-oobe-test
+grep -qx mint27-oobe-test <<< "$(probe)"
 ufw status verbose > /tmp/oobe-after-second
 diff -u /tmp/oobe-before-second /tmp/oobe-after-second
 # script supplies the local interactive terminal required for rollback.
 printf 'y\n' | script -q -e -c "bash /run/oobe-ci/setup.sh --rollback $second" /dev/null
 bash setup.sh --check
-probe | grep -qx mint27-oobe-test
+grep -qx mint27-oobe-test <<< "$(probe)"
 ufw --force delete allow in on oobe-host to any port 18765 proto tcp
 printf 'y\n' | script -q -e -c "bash /run/oobe-ci/setup.sh --rollback $first" /dev/null
 expected_runtime=$(cat "/var/lib/mint27-oobe/$first/runtime")

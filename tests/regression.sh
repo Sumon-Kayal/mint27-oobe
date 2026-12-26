@@ -176,3 +176,22 @@ libavcodec62 1 > - **REMOVE**
 PLAN
 then exit 1; fi
 printf 'Regression checks passed.\n'
+# A command failing under errexit must still restore the firewall.
+cat > "$scratch/errexit.sh" <<'CASE'
+source ./setup.sh
+STATE=$1
+# Skip the root and systemd gates; every system operation is mocked.
+eval "$(declare -f main | sed 's/EUID != 0/0 != 0/; s|-d /run/systemd/system|-d /|')"
+supported_os() { :; }
+remote_session() { return 1; }
+conflicts() { :; }
+install_packages() { :; }
+backup() { printf '%s\n' "$STATE/backup-test"; }
+restore() { printf 'RESTORED %s\n' "$1"; }
+apply_policy() { false; }
+main --yes
+CASE
+rc=0
+out=$(bash "$scratch/errexit.sh" "$scratch/state" 2>&1) || rc=$?
+[[ $rc == 1 ]]
+grep -qx "RESTORED $scratch/state/backup-test" <<< "$out"
