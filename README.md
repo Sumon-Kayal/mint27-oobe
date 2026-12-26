@@ -27,7 +27,7 @@ No custom repositories, telemetry or ISO modifications.
 Requires Linux Mint 27, a local desktop terminal, internet access and sudo privileges.
 
 > [!WARNING]
-> Alpha software (v1.0.0-alpha.1). Test in a disposable VM first; live integration and installed-system validation are not complete.
+> Alpha software (v1.0.0-alpha.1). A maintainer-reported successful run on one Linux Mint 27 system is recorded in the testing guide. This is an initial smoke test, not a completed compatibility matrix or production-readiness assessment. Back up your system and test in a disposable VM before wider use.
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/Sumon-Kayal/mint27-oobe/main/setup.sh -o setup.sh && bash setup.sh
