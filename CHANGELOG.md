@@ -30,6 +30,8 @@ All notable changes to this project are documented here. The format follows the 
 - Archive readability preflight and manual rollback recovery handling.
 - Accept UFW's disabled-routed status while requiring the persisted DROP policy; add regression coverage for unsafe and missing policies.
 - Hidden APT solver output; allow only the guarded codec replacement rather than unrestricted package removal.
+- Automatic firewall rollback now runs when a command fails under `errexit`.
+- ShellCheck SC2337 pipefail race in the live guest HTTP probes.
 
 ### Known limitations
 
