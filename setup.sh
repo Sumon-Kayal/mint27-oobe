@@ -197,7 +197,9 @@ confirm() {
     [[ $answer == y || $answer == Y || $answer == yes ]] || fail 'Cancelled.'
 }
 main() {
-    local mode=${1:-} dir='' id=''
+    local mode=${1:-} id=''
+    # Global on purpose: the EXIT trap cannot see locals after an errexit failure.
+    dir=''
     case "$mode" in
         --help|-h) usage; return;;
         --version) printf '%s\n' "$VERSION"; return;;
