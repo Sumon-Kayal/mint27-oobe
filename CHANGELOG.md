@@ -23,6 +23,7 @@ All notable changes to this project are documented here. The format follows the 
 - Consolidate all initial development under alpha.1.
 - Organize user and developer documentation into dedicated guides and simplify the public README.
 - Update documentation for public repository access and successful CodeQL execution.
+- Record the maintainer-reported successful smoke test on one Linux Mint 27 host without overstating its coverage.
 
 ### Fixed
 
@@ -35,6 +36,6 @@ All notable changes to this project are documented here. The format follows the 
 
 ### Known limitations
 
-- Live integration and installed-system acceptance are not yet complete.
+- Only one maintainer-reported host smoke test is currently documented; the full installed-system acceptance matrix and a fresh passing VM integration run remain outstanding.
 - Firewall rollback does not undo package changes.
 - GUI interaction, codec playback, physical SMART data, cloud configuration, real IPv6 filtering and reboot persistence require additional validation.
